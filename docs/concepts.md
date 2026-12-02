@@ -19,7 +19,7 @@ A Fiks Protokoll account is an account that supports one or more protocols. It c
 
 ## Integration (integrasjon)
 
-An integration (Norwegian: *integrasjon*) is the identity your system uses towards Fiks. It has an `integrasjonId` (GUID) and a password, and must be given access to the account in FIKS-Konfigurasjon ([prod](https://forvaltning.fiks.ks.no/fiks-konfigurasjon/), [test](https://forvaltning.fiks.test.ks.no/fiks-konfigurasjon/)). The client sends the integration credentials with every request.
+An integration (Norwegian: *integrasjon*) is the identity your system uses towards Fiks. It has an `integrasjonId` (GUID) and a password, and must be given access to the account in FIKS-Konfigurasjon ([prod](https://forvaltning.fiks.ks.no/fiks-konfigurasjon/), [test](https://forvaltning.fiks.test.ks.no/fiks-konfigurasjon/)). The client sends the integration credentials with every authenticated request. The lookup of an account's public key is not authenticated.
 
 ## Maskinporten
 
@@ -34,7 +34,7 @@ These three are easy to mix up. They have different jobs and do not need to be r
 | Key | Used for | Configured with |
 |---|---|---|
 | Maskinporten certificate or key pair | Authenticating your system to Maskinporten | `WithMaskinportenConfiguration` or `WithMaskinportenKeyPairConfiguration` |
-| The account's private key (PKCS#8) | Decrypting messages sent to your account. The matching public key is in the Fiks IO catalog, and senders encrypt with it | `WithFiksKontoConfiguration` |
+| The account's private key | Decrypting messages sent to your account. The matching public key is in the Fiks IO catalog, and senders encrypt with it | `WithFiksKontoConfiguration` |
 | ASiC-E signing key | Signing the payload packages you send | `WithAsiceSigningConfiguration` |
 
 You can reuse the business certificate for ASiC-E signing, but the account key pair is always separate. See [Keys and signing](keys-and-signing.md).

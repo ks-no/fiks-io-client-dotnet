@@ -66,7 +66,7 @@ The application reads `appsettings.json` and then `appsettings.Test.json` from t
 | `ApiHost` | Host for the Fiks Protokoll Konfigurasjon API, used by the account management keys (N, C, V, R). Default `api.fiks.test.ks.no` |
 | `ApiPort` | Port for the same API. Default `443` |
 | `ApiScheme` | Scheme for the same API. Default `https` |
-| `SystemId` | The system that will own the account created with N. Find it under your organisation in FIKS-Konfigurasjon ([test](https://forvaltning.fiks.test.ks.no/fiks-konfigurasjon/)). The organisation is read from the account given by `FiksIoAccountId` |
+| `SystemId` | The system that will own the account created with N. Must always be a valid GUID: the application does not start with the placeholder from `appsettings.json`. If you do not use N, set it to `00000000-0000-0000-0000-000000000000`. Find it under your organisation in FIKS-Konfigurasjon ([test](https://forvaltning.fiks.test.ks.no/fiks-konfigurasjon/)). The organisation is read from the account given by `FiksIoAccountId` |
 | `ProtokollPublicKey` | Optional. Path to a public certificate to register on the account created with N |
 
 `ApiHost`, `ApiPort` and `ApiScheme` do not affect `FiksIOClient`. You do not configure its API host, AMQP host, Maskinporten endpoints or integration scope: `BuildTestConfiguration()` sets them for the test environment, see [Default values per environment](../docs/configuration.md#default-values-per-environment).
@@ -91,7 +91,7 @@ Press **T** to fetch a Maskinporten token. If it works, your Maskinporten config
 
 ```bash
 curl -X 'GET' \
-  'https://api.fiks.test.ks.no/fiks-protokoll/katalog/api/v1/kontoer/<FiksIoAccountId>' \
+  'https://api.fiks.test.ks.no/fiks-io/katalog/api/v1/kontoer/<FiksIoAccountId>' \
   -H 'accept: application/json' \
   -H 'Authorization: Bearer <maskinporten-token>' \
   -H 'IntegrasjonId: <FiksIoIntegrationId>' \

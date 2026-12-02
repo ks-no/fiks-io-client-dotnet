@@ -32,7 +32,7 @@ Automatic public key upload is enabled and the Fiks IO catalog was unavailable. 
 
 **`FiksIOAmqpConnectionFailedException: Failed to create connection to ...`**
 
-The client could not connect to RabbitMQ. The inner exception has the cause. Check that:
+The client could not get a Maskinporten token, or it could not connect to RabbitMQ. Follow the chain of inner exceptions to find the cause. Check that:
 
 - the Maskinporten configuration is correct and the client can get a token (see `FiksIOMaskinportenTokenException` below)
 - the integration has access to the account in FIKS-Konfigurasjon
@@ -41,7 +41,7 @@ The client could not connect to RabbitMQ. The inner exception has the cause. Che
 
 **`FiksIOMaskinportenTokenException: Failed to retrieve Maskinporten token.`**
 
-The client could not get a token from Maskinporten. Check the `issuer`, the certificate or key pair, the `kid`, and that the Maskinporten client has access to the `ks:fiks` scope.
+The client could not get a token from Maskinporten. At startup this exception is not the one `CreateAsync` throws. It is nested inside `FiksIOAmqpConnectionFailedException`, wrapped in an `AggregateException`, and the client logs `Failed to retrieve Maskinporten token.` at `ERROR`. Check the `issuer`, the certificate or key pair, the `kid`, and that the Maskinporten client has access to the `ks:fiks` scope.
 
 ## Messages are not decrypted
 
@@ -53,9 +53,9 @@ The public key in the catalog does not match any configured private key, and aut
 
 Messages already on the queue are encrypted with the old public key. Keep the old private key in the configuration until the queue is empty. See [Key rotation](automatic-public-key-sync.md#key-rotation-step-by-step-guide).
 
-**The private key is in the wrong format**
+**The private key is not passed as PEM text**
 
-The client expects the account key in PKCS#8 format (`-----BEGIN PRIVATE KEY-----`), as PEM text, not a file path. See [Keys and signing](keys-and-signing.md#configure-the-private-key) for how to convert a PKCS#1 key.
+`WithFiksKontoConfiguration` takes the key itself as PEM text, not a file path. Both PKCS#8 (`-----BEGIN PRIVATE KEY-----`) and PKCS#1 (`-----BEGIN RSA PRIVATE KEY-----`) work. See [Keys and signing](keys-and-signing.md#configure-the-private-key).
 
 ## Token renewal fails after a while
 

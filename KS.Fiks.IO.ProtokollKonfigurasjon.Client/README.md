@@ -1,6 +1,6 @@
 # KS.Fiks.IO.ProtokollKonfigurasjon.Client
 
-A .NET client for the [Fiks Protokoll Konfigurasjon API](https://developers.fiks.ks.no/api/fiks-protokoll-konfigurasjon-integrasjon-api-v1.json), used to manage Fiks Protokoll accounts (`konto`), systems, and protocol definitions. This is a thin, hand-written wrapper around an [NSwag](https://github.com/RicoSuter/NSwag)-generated client that adds Fiks integrasjon authentication (Maskinporten bearer token + integrasjon id/password headers) to every request.
+A .NET client for the [Fiks Protokoll Konfigurasjon API](https://developers.fiks.ks.no/api/fiks-protokoll-konfigurasjon-integrasjon-api-v1.json), used to manage Fiks Protokoll accounts (`konto`) and access to them, to look up and update systems, and to read protocol definitions. This is a thin, hand-written wrapper around an [NSwag](https://github.com/RicoSuter/NSwag)-generated client that adds Fiks integrasjon authentication (Maskinporten bearer token + integrasjon id/password headers) to every request.
 
 This package is separate from [KS.Fiks.IO.Client](https://www.nuget.org/packages/KS.Fiks.IO.Client), which is used for sending and receiving Fiks-IO/Fiks-Protokoll messages. Use this package when you need to create or manage the Protokoll `konto` (account) itself, rather than sending messages through it.
 
@@ -41,7 +41,7 @@ var konto = await client.CreateKontoAsync(fiksOrgId, systemId, request);
 
 ### Available operations
 
-The generated client (`IProtokollKonfigurasjonClient`) exposes operations for managing `konto`, `system`, and protocol definitions, including: `CreateKontoAsync`, `GetKontoAsync`, `KontoSokAsync`, `UpdateKontoOffentligNokkelAsync`, `UpdateParterAsync`, `GetSystemAsync`, `SystemSokAsync`, `GetFiksOrgsMedSystemerAsync`, `GetForespurteTilgangerPaaKontoAsync`, `GetSystemerMedTilgangTilKontoAsync`, `GetProtokollDefinisjonAsync`, `GetProtokollDefinisjonerAsync`, and `GetParterForProtokollAsync`. See the API's [OpenAPI specification](https://developers.fiks.ks.no/api/fiks-protokoll-konfigurasjon-integrasjon-api-v1.json) for full request/response details.
+The generated client (`IProtokollKonfigurasjonClient`) exposes operations for managing `konto` and access to it, for looking up and updating `system`, and for reading protocol definitions, including: `CreateKontoAsync`, `GetKontoAsync`, `KontoSokAsync`, `UpdateKontoOffentligNokkelAsync`, `UpdateParterAsync`, `GetSystemAsync`, `SystemSokAsync`, `GetFiksOrgsMedSystemerAsync`, `GetForespurteTilgangerPaaKontoAsync`, `GetSystemerMedTilgangTilKontoAsync`, `GetProtokollDefinisjonAsync`, `GetProtokollDefinisjonerAsync`, and `GetParterForProtokollAsync`. See the API's [OpenAPI specification](https://developers.fiks.ks.no/api/fiks-protokoll-konfigurasjon-integrasjon-api-v1.json) for full request/response details.
 
 ### Errors
 

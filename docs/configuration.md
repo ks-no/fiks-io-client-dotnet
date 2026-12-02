@@ -27,7 +27,7 @@ var client = await FiksIOClient.CreateAsync(configuration);
 | `WithMaskinportenConfiguration(certificate, issuer, keyIdentifier)` | | As above, with a key identifier (`kid`) |
 | `WithMaskinportenKeyPairConfiguration(rsa, issuer, keyIdentifier)` | | Authenticate with an RSA key pair. `keyIdentifier` is required. See [Maskinporten](maskinporten.md) |
 | `WithFiksIntegrasjonConfiguration(integrasjonId, password)` | Yes | Your integration ID and password |
-| `WithFiksKontoConfiguration(kontoId, privateKeyPem)` | Yes | Your account ID and its private key as PEM text (PKCS#8). Not a file path |
+| `WithFiksKontoConfiguration(kontoId, privateKeyPem)` | Yes | Your account ID and its private key as PEM text. Not a file path |
 | `WithFiksKontoConfiguration(kontoId, privateKeyPems)` | | Several private keys, for key rotation |
 | `WithFiksKontoConfiguration(kontoId, privateKeyPem(s), publicCertPem)` | | Also uploads the public key to the catalog. See [Automatic public key sync](automatic-public-key-sync.md) |
 | `WithAsiceSigningConfiguration(publicCertPath, privateKeyPath)` | One of the ASiC-E methods | Sign with a key pair. Takes **file paths** |
@@ -68,9 +68,9 @@ Without the builder, the default application name depends on how you create the 
 
 ## Rate limiting of connection attempts
 
-The client limits how often it tries to open an AMQP connection, with a token bucket. The defaults are a bucket size of 5 and one new token every 2 seconds. When the bucket is empty, the client logs `Too many connection attempts. Rate limiting active.` and waits for a token.
+`AmqpConnectionManager` limits how often it opens an AMQP connection, with a token bucket. The defaults are a bucket size of 5 and one new token every 2 seconds. When the bucket is empty, it logs `Too many connection attempts. Rate limiting active.` and waits for a token.
 
-The limit applies to one `FiksIOClient` instance. It does not limit how many clients you create, see [Operations](operations.md#use-one-long-lived-client).
+With `FiksIOClient` the limit does not come into play. Each client has its own bucket and opens one connection through it, in `CreateAsync`. After that, the RabbitMQ client reconnects on its own, and those attempts do not pass the limiter. The limit does not restrict how many clients you create either, see [Operations](operations.md#use-one-long-lived-client).
 
 The builder does not expose this setting. To change it, create the `AmqpConfiguration` yourself (see below) and pass a `RateLimitConfiguration`:
 
@@ -158,7 +158,7 @@ The namespaces are:
 | Parameter | Description |
 |---|---|
 | `loggerFactory` | An `ILoggerFactory` for logging from the client. See [Operations](operations.md#logging) |
-| `httpClient` | An `HttpClient` the client uses for Maskinporten and the Fiks IO API |
+| `httpClient` | An `HttpClient` the client uses for all HTTP calls: Maskinporten, the Fiks IO catalog, sending and Dokumentlager. Its `Timeout` applies to all of them, so a short timeout can interrupt the sending of large messages |
 | `publicKeyProvider` | Your own `IPublicKeyProvider`. See [Public key provider](keys-and-signing.md#public-key-provider) |
 
 The other parameters are for testing.

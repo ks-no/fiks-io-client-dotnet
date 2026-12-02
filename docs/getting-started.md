@@ -101,7 +101,7 @@ Console.ReadLine();
 Here is what the program does:
 
 1. The builder fills in the hosts and Maskinporten endpoints for the test environment. `WithFiksKontoConfiguration` takes the private key as text, while `WithAsiceSigningConfiguration` takes file paths.
-2. `CreateAsync` gets a Maskinporten token, checks that your private key matches the public key on the account, and connects to your account's queue.
+2. `CreateAsync` checks that your private key matches the public key on the account, gets a Maskinporten token and opens the connection to Fiks IO. `NewSubscriptionAsync` then starts reading from your account's queue.
 3. The handler runs for each message. It must acknowledge every message, otherwise the message stays on the queue.
 4. `Send` encrypts the payload with your account's public key and sends it. The receiver is your own account, so the message comes back to your handler.
 

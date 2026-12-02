@@ -4,7 +4,7 @@ All notable changes to `KS.Fiks.IO.Client` are documented in this file. The form
 
 Upgrading from 7.x? See the [migration guide](docs/migrating-to-v8.md).
 
-## [8.0.0] - Unreleased
+## [8.0.0] - 2026-12-02
 
 ### Added
 - Automatic upload of the account's public key to the Fiks IO catalog at startup. Pass the public certificate as the third argument to `WithFiksKontoConfiguration`, or as `offentligNokkel` to `KontoConfiguration`. New property `FiksIOClient.IsAutomaticPublicKeyUploadEnabled` (on the class, not on `IFiksIOClient`). See [Automatic public key sync](docs/automatic-public-key-sync.md) (#371).
@@ -28,7 +28,7 @@ Upgrading from 7.x? See the [migration guide](docs/migrating-to-v8.md).
 
 #### Other changes
 - When you create `FiksIOConfiguration` with its constructor and leave out `amqpConfiguration`, the AMQP host follows the API host: the production API gives `io.fiks.ks.no` and the test API gives `io.fiks.test.ks.no`. Before, the API host was used as AMQP host, which did not work. Other API hosts are unchanged.
-- `FiksIOAmqpConnectionFailedException` and the log message for a failed AMQP connection include the integration ID and the application name (#398).
+- `FiksIOAmqpConnectionFailedException` and the log message for a failed AMQP connection include the integration ID and the application name (#398, #402).
 
 ### Fixed
 - `SvarSender.Svar` with a string, stream or file payload passes the `CancellationToken` on. Before, the token was ignored for these overloads, so these calls can now throw `OperationCanceledException`.
@@ -83,7 +83,7 @@ Upgrading from 7.x? See the [migration guide](docs/migrating-to-v8.md).
 
 ### Fixed
 - Failures when retrieving a Maskinporten token are thrown as `FiksIOMaskinportenTokenException`, with the original exception as inner exception (#369).
-- The token is requested before the AMQP connection is opened, so a Maskinporten failure shows up as a token error instead of a generic RabbitMQ connection failure (#375). Code that catches specific exception types on connect may see the new type.
+- The token is requested before the AMQP connection is opened, so a Maskinporten failure is logged as a token error instead of a generic RabbitMQ connection failure (#375). `FiksIOClient.CreateAsync` still throws `FiksIOAmqpConnectionFailedException`. The `FiksIOMaskinportenTokenException` is nested inside it, wrapped in an `AggregateException`.
 
 ### Dependencies
 - KS.Fiks.IO.Send.Client 2.1.0 → 2.1.1. This brings KS.Fiks.IO.Crypto 1.1.0 with KS.Fiks.ASiC-E 4.0.3 and KS.Fiks.Crypto 3.0.8, and replaces the ASiC-E 3.0.7-alpha that all 7.0.x versions resolved to. If you pinned KS.Fiks.ASiC-E, KS.Fiks.IO.Crypto or KS.Fiks.IO.Send.Client to work around the alpha dependency, you can remove the pin.
@@ -119,7 +119,7 @@ Upgrading from 7.x? See the [migration guide](docs/migrating-to-v8.md).
 
 See [GitHub releases](https://github.com/ks-no/fiks-io-client-dotnet/releases) for versions before 7.0.0.
 
-[8.0.0]: https://github.com/ks-no/fiks-io-client-dotnet/compare/v7.1.0...main
+[8.0.0]: https://github.com/ks-no/fiks-io-client-dotnet/releases/tag/v8.0.0
 [7.1.0]: https://github.com/ks-no/fiks-io-client-dotnet/releases/tag/v7.1.0
 [7.0.3]: https://github.com/ks-no/fiks-io-client-dotnet/releases/tag/v7.0.3
 [7.0.2]: https://github.com/ks-no/fiks-io-client-dotnet/releases/tag/v7.0.2

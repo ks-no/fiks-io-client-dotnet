@@ -96,7 +96,7 @@ Check `HasPayload` first. A message without a payload throws `FiksIOMissingDataE
 
 ## Reply to a message
 
-Use `SvarSender.Svar` in the handler. The reply goes to the sender of the original message, with `svarPaMelding` and `klientKorrelasjonsId` copied from it:
+Use `SvarSender.Svar` in the handler. The reply goes to the sender of the original message. `svarPaMelding` is set to the `MeldingId` of the original message, and `klientKorrelasjonsId` is copied from it:
 
 ```csharp
 await client.NewSubscriptionAsync(async args =>
@@ -106,7 +106,7 @@ await client.NewSubscriptionAsync(async args =>
 });
 ```
 
-`Svar` has the same payload variants as `Send`: a file path, a string with a file name, a stream with a file name, a list of payloads, or no payload. Each overload takes an optional `klientMeldingId`.
+`Svar` has the same payload variants as `Send`: a file path, a string with a file name, a stream with a file name, a list of payloads, or no payload. Each overload takes an optional `klientMeldingId` and an optional `CancellationToken`.
 
 ## Acknowledge messages
 
@@ -130,7 +130,7 @@ await args.SvarSender.RejectWithRequeueAsync();
 
 Fiks IO assigns the `MeldingId`. Two optional fields let you add your own:
 
-- **`klientMeldingId`** (GUID): your ID for one message. Set it on `MeldingRequest` or as the last argument to `Svar`.
+- **`klientMeldingId`** (GUID): your ID for one message. Set it on `MeldingRequest`, or pass it to `Svar` as the `klientMeldingId` argument.
 - **`klientKorrelasjonsId`** (string): an ID that follows a conversation. Set it on the first `MeldingRequest`. When the receiver replies with `SvarSender.Svar`, the reply gets the same `klientKorrelasjonsId`.
 
 Both are sent as headers, and the receiver can read them on `args.Melding`.
