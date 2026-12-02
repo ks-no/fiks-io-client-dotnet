@@ -16,7 +16,6 @@ Upgrading from 7.x? See the [migration guide](docs/migrating-to-v8.md).
 
 #### Breaking changes
 - Dropped the `net8.0` target. The package targets `net10.0`, `netstandard2.1` and `netstandard2.0`. Applications on .NET 8 and 9 use the `netstandard2.1` build, which behaves the same (#400).
-- On `net10.0`, the package depends on Microsoft.Extensions.Logging and System.Text.Json 11.0.0. These pull in Microsoft.Extensions.Logging.Abstractions, DependencyInjection.Abstractions and Options 11.0.0. A `net10.0` application that references any of these directly in version 10.x fails to restore with `NU1605` (package downgrade). The `netstandard` builds stay on 10.0.15 (#400).
 - `FiksIOClient.CreateAsync` reads the account's public key from the catalog at startup (an unauthenticated GET to the API host) and checks that a configured private key matches it (#371):
   - No match: the client logs an `ERROR` and starts. With automatic public key upload enabled, it throws `InvalidOperationException`.
   - Catalog unreachable: the client logs a `WARN` and starts. If the host does not answer at all, startup waits for the `HttpClient` timeout (100 seconds by default). With automatic public key upload enabled, the original exception is rethrown.
@@ -37,8 +36,8 @@ Upgrading from 7.x? See the [migration guide](docs/migrating-to-v8.md).
 ### Dependencies
 - KS.Fiks.IO.Send.Client 2.2.0 → 2.3.0
 - KS.Fiks.IO.Crypto 1.2.1 → 1.3.0 and KS.Fiks.Crypto 3.0.8 → 3.1.0 (transitive, via KS.Fiks.IO.Send.Client)
-- Microsoft.Extensions.Logging 10.0.13 → 11.0.0 (`net10.0`) and 10.0.15 (`netstandard2.0`, `netstandard2.1`)
-- System.Text.Json 10.0.13 → 11.0.0 (`net10.0`) and 10.0.15 (`netstandard2.0`, `netstandard2.1`)
+- Microsoft.Extensions.Logging 10.0.13 → 10.0.15
+- System.Text.Json 10.0.13 → 10.0.15
 - Microsoft.SourceLink.GitHub 10.0.402 → 11.0.100 (build-time only)
 
 ## [7.1.0] - 2026-10-21

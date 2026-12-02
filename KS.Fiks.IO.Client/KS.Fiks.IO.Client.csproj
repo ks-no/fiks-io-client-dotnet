@@ -50,16 +50,6 @@
 		<PackageReference Include="KS.Fiks.QA" Version="1.0.0" PrivateAssets="All" />
 		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.100" PrivateAssets="All" />
 		<PackageReference Include="RabbitMQ.Client.OAuth2" Version="2.0.0" />
-	</ItemGroup>
-	<!--
-		Microsoft.Extensions.* and System.Text.Json 11.x only support net10.0 and later.
-		The netstandard builds (also picked by .NET 8 consumers) stay on 10.0.x.
-	-->
-	<ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-		<PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
-		<PackageReference Include="System.Text.Json" Version="11.0.0" />
-	</ItemGroup>
-	<ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
 		<PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.15" />
 		<PackageReference Include="System.Text.Json" Version="10.0.15" />
 	</ItemGroup>
