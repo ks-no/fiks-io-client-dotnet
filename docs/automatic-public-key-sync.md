@@ -18,13 +18,13 @@ Either way, `FiksIOClient.CreateAsync` checks at startup that a configured priva
 | Yes | Someone else's key | Upload skipped, `InvalidOperationException` | **No** |
 | Yes | Catalog unavailable | Error logged and rethrown | **No** |
 | Yes, but it does not match any configured private key | Any, if the catalog is reachable | `InvalidOperationException` | **No** |
-| Yes, but it is not a valid PEM certificate | Any | Exception | **No** |
+| Yes, but it is not a valid PEM certificate | Any | `InvalidOperationException` | **No** |
 
 The rest of this page explains each case in detail, and how to rotate keys.
 
 ## Background
 
-Setting up a Fiks-IO account traditionally required the account's public key to be registered in the catalog manually by Fiks Forvaltning. This manual step can lead to coordination issues, especially when vendors need to rotate keys or set up accounts independently. To streamline this, we have introduced an **automatic public key synchronization** feature in the Fiks-IO .NET client.
+Setting up a Fiks-IO account traditionally required someone to upload the account's public key manually in FIKS-Konfigurasjon. This manual step can lead to coordination issues, especially when vendors need to rotate keys or set up accounts independently. To streamline this, we have introduced an **automatic public key synchronization** feature in the Fiks-IO .NET client.
 
 With automatic public key synchronization, the client uploads the configured public key to the Fiks-IO catalog on startup — eliminating the need for manual coordination. The customer can set up the account independently and share the account details with the vendor afterward. The first time the vendor starts their client, the key is registered automatically.
 
@@ -76,7 +76,7 @@ This removes the previous ambiguity where, at `INFO` level, a client with the fe
 >
 > Validation is skipped **only** when there is genuinely nothing to check: no key registered (404), or — for feature-off clients — the catalog is temporarily unavailable. In both of those cases the client still starts.
 
-`FiksIOClient.CreateAsync` runs `PublicKeySynchronizer.SynchronizePublicKeyAsync` before initializing the AMQP connection. The synchronizer:
+`FiksIOClient.CreateAsync` synchronizes the public key before it opens the AMQP connection. The synchronization:
 
 1. Skips immediately if `OffentligNokkel` is not configured
 2. Fetches the current public key from the catalog
@@ -108,7 +108,7 @@ flowchart TD
     START(["FiksIOClient.CreateAsync"]) --> LOG["LogInformation:\nupload ENABLED / DISABLED"]:::info
     LOG --> A
 
-    subgraph SYNC ["PublicKeySynchronizer (only when OffentligNokkel is set)"]
+    subgraph SYNC ["Public key synchronization (only when OffentligNokkel is set)"]
         A{OffentligNokkel\nconfigured?}
         A -->|no| SKIP["sync disabled"]:::info
         A -->|yes| B{Valid PEM?}
@@ -152,7 +152,7 @@ flowchart TD
     CONT --> AMQP
     LOGERR --> AMQP
     PASS --> AMQP
-    AMQP["InitializeAmqpHandlerAsync()"] --> DONE(["return FiksIOClient ✓"]):::success
+    AMQP["Open AMQP connection"] --> DONE(["return FiksIOClient ✓"]):::success
 
     note["¹ Encrypts 256 random bytes with the certificate\nand decrypts with each configured private key"]
     style note fill:#78350f,stroke:#78350f,color:#fff
@@ -261,8 +261,9 @@ INFO  Public key uploaded for account {KontoId}.
 ```
 WARN  No configured private key matched the certificate for account {KontoId}.
 WARN  Catalog public key for account {KontoId} does not belong to this client's key ring. Skipping upload.
-ERROR [InvalidOperationException] No configured private key can decrypt messages for account {KontoId}.
 ```
+
+`CreateAsync` then throws `InvalidOperationException` with the message "No configured private key can decrypt messages for account {KontoId}. The public key in catalog does not match any configured private key." The client does not log this exception itself. Log it where you call `CreateAsync`.
 
 ---
 
@@ -280,8 +281,9 @@ ERROR [InvalidOperationException] No configured private key can decrypt messages
 **Logs:**
 ```
 WARN  No configured private key matched the certificate for account {KontoId}.
-ERROR [InvalidOperationException] Configured public key for account {KontoId} does not match any configured private key.
 ```
+
+`CreateAsync` then throws `InvalidOperationException` with the message "Configured public key for account {KontoId} does not match any configured private key." The client does not log this exception itself. Log it where you call `CreateAsync`.
 
 ---
 

@@ -64,6 +64,8 @@ The Maskinporten token is renewed 10 seconds before it expires.
 | `applicationName` | Empty string | The name of the connection in RabbitMQ. Set it to something that identifies your application, so you and Fiks can find your connection in logs and in the RabbitMQ management view |
 | `prefetchCount` | 10 | How many messages the client fetches before you have acknowledged them (AMQP QoS prefetch). A lower value spreads messages more evenly between several instances. A higher value gives more throughput |
 
+Without the builder, the default application name depends on how you create the configuration. `new AmqpConfiguration(host)` and the `FiksIOConfiguration` constructor without `amqpConfiguration` use `Fiks IO klient (dotnet)`. `AmqpConfiguration.CreateProdConfiguration()`, `AmqpConfiguration.CreateTestConfiguration()` and `FiksIOConfiguration.CreateProdConfiguration`/`CreateTestConfiguration` without `applicationName` give the connection no name.
+
 ## Rate limiting of connection attempts
 
 The client limits how often it tries to open an AMQP connection, with a token bucket. The defaults are a bucket size of 5 and one new token every 2 seconds. When the bucket is empty, the client logs `Too many connection attempts. Rate limiting active.` and waits for a token.

@@ -7,33 +7,37 @@ Upgrading from 7.x? See the [migration guide](docs/migrating-to-v8.md).
 ## [8.0.0] - Unreleased
 
 ### Added
-- Automatic upload of the account's public key to the Fiks IO catalog on startup. Pass the public certificate as the third argument to `WithFiksKontoConfiguration`, or as `offentligNokkel` to `KontoConfiguration`. New property `FiksIOClient.IsAutomaticPublicKeyUploadEnabled`. See [Automatic public key sync](docs/automatic-public-key-sync.md) (#371).
-- Maskinporten authentication with your own RSA key pair instead of a business certificate: `FiksIOConfigurationBuilder.WithMaskinportenKeyPairConfiguration(rsa, issuer, keyIdentifier)` (#397).
-- New package [KS.Fiks.IO.ProtokollKonfigurasjon.Client](KS.Fiks.IO.ProtokollKonfigurasjon.Client/README.md), a client for creating and managing Fiks Protokoll accounts (#365).
+- Automatic upload of the account's public key to the Fiks IO catalog at startup. Pass the public certificate as the third argument to `WithFiksKontoConfiguration`, or as `offentligNokkel` to `KontoConfiguration`. New property `FiksIOClient.IsAutomaticPublicKeyUploadEnabled` (on the class, not on `IFiksIOClient`). See [Automatic public key sync](docs/automatic-public-key-sync.md) (#371).
+- Maskinporten authentication with your own RSA key pair instead of a business certificate: `FiksIOConfigurationBuilder.WithMaskinportenKeyPairConfiguration(rsa, issuer, keyIdentifier)`. See [Maskinporten](docs/maskinporten.md#rsa-key-pair) (#397).
+- New package [KS.Fiks.IO.ProtokollKonfigurasjon.Client](KS.Fiks.IO.ProtokollKonfigurasjon.Client/README.md), a client for creating and managing Fiks Protokoll accounts. It does not depend on KS.Fiks.IO.Client, but it is released with the same version number (#365).
 - New documentation under [docs/](docs/README.md), a [CONTRIBUTING.md](CONTRIBUTING.md) and this changelog.
 
 ### Changed
 
 #### Breaking changes
-- Dropped the `net8.0` target. The package targets `net10.0`, `netstandard2.1` and `netstandard2.0`. Applications on .NET 8 and 9 now use the `netstandard2.1` build. The builds have the same behaviour (#400).
-- On `net10.0`, the package depends on Microsoft.Extensions.Logging and System.Text.Json 11.0.0. A `net10.0` application that references these packages directly in version 10.x fails to restore with `NU1605` (package downgrade). The `netstandard` builds stay on 10.0.15 (#400).
+- Dropped the `net8.0` target. The package targets `net10.0`, `netstandard2.1` and `netstandard2.0`. Applications on .NET 8 and 9 use the `netstandard2.1` build, which behaves the same (#400).
+- `FiksIOClient.CreateAsync` reads the account's public key from the catalog at startup (an unauthenticated GET to the API host) and checks that a configured private key matches it (#371):
+  - No match: the client logs an `ERROR` and starts. With automatic public key upload enabled, it throws `InvalidOperationException`.
+  - Catalog unreachable: the client logs a `WARN` and starts. If the host does not answer at all, startup waits for the `HttpClient` timeout (100 seconds by default). With automatic public key upload enabled, the original exception is rethrown.
+  - Every startup logs at `INFO` whether automatic public key upload is enabled.
+- `ValidatePublicKeyAgainstPrivateKeyAsync()` checks all configured private keys, not only the first. It returns `false` and logs a warning when no public key is registered, instead of throwing (#371).
+- `KontoConfiguration` throws `ArgumentException` instead of `ArgumentNullException` when the list of private keys is empty. It also throws `ArgumentException` when a private key is null or whitespace. This is new for the single-key constructor, which accepted `null` before (#371).
 - `FiksIOConfigurationBuilder.WithApiConfiguration(host, port)` now applies the host and port. Before, the call was ignored. It throws `ArgumentException` if the host is null, empty or whitespace, and `ArgumentOutOfRangeException` if the port is not between 1 and 65535. With `BuildDevConfiguration(amqpHost, apiHost)`, the `apiHost` argument decides the host and only the port from `WithApiConfiguration` is used.
-- `FiksIOClient.CreateAsync` now reads the account's public key from the catalog at startup and checks that a configured private key matches it. If none does, the client logs an `ERROR` and starts. With automatic public key upload enabled, it throws `InvalidOperationException` instead (#371).
-- `ValidatePublicKeyAgainstPrivateKeyAsync()` now checks all configured private keys, not only the first. It returns `false` and logs a warning when no public key is registered, instead of throwing (#371).
-- `KontoConfiguration` throws `ArgumentException` instead of `ArgumentNullException` when the list of private keys is empty, and now also throws `ArgumentException` when a private key is null or whitespace (#371).
-- The public constructor of `AmqpConnectionManager` has a new `integrasjonId` parameter (#398).
+- The public constructor of `AmqpConnectionManager` has a new `integrasjonId` parameter. This is a binary-breaking change: code compiled against 7.x fails at runtime with `MissingMethodException` until it is recompiled (#398).
+- `ICatalogHandler` has a new member, `UploadPublicKey`, through KS.Fiks.IO.Send.Client 2.3.0. Hand-written implementations, such as test doubles, must add it. Mocks created with Moq or similar are not affected. `GetPublicKey` now throws `FiksIOSendPublicKeyNotFoundException`, a subclass of `FiksIOSendUnexpectedResponseException`, when no key is registered.
 
 #### Other changes
-- When you create `FiksIOConfiguration` with its constructor and leave out `amqpConfiguration`, the AMQP host now follows the API host: the production API gives `io.fiks.ks.no` and the test API gives `io.fiks.test.ks.no`. Before, the API host was used as AMQP host. Other API hosts are unchanged.
-- `FiksIOAmqpConnectionFailedException` and the log message for a failed AMQP connection now include the integration ID and the application name (#398).
+- When you create `FiksIOConfiguration` with its constructor and leave out `amqpConfiguration`, the AMQP host follows the API host: the production API gives `io.fiks.ks.no` and the test API gives `io.fiks.test.ks.no`. Before, the API host was used as AMQP host, which did not work. Other API hosts are unchanged.
+- `FiksIOAmqpConnectionFailedException` and the log message for a failed AMQP connection include the integration ID and the application name (#398).
 
 ### Fixed
-- `SvarSender.Svar` with a string, stream or file payload now passes the `CancellationToken` on. Before, the token was ignored for these overloads.
+- `SvarSender.Svar` with a string, stream or file payload passes the `CancellationToken` on. Before, the token was ignored for these overloads, so these calls can now throw `OperationCanceledException`.
 
 ### Dependencies
 - KS.Fiks.IO.Send.Client 2.2.0 → 2.3.0
-- Microsoft.Extensions.Logging 10.0.13 → 11.0.0 (`net10.0`) and 10.0.15 (`netstandard2.0`, `netstandard2.1`)
-- System.Text.Json 10.0.13 → 11.0.0 (`net10.0`) and 10.0.15 (`netstandard2.0`, `netstandard2.1`)
+- KS.Fiks.IO.Crypto 1.2.1 → 1.3.0 and KS.Fiks.Crypto 3.0.8 → 3.1.0 (transitive, via KS.Fiks.IO.Send.Client)
+- Microsoft.Extensions.Logging 10.0.13 → 10.0.15
+- System.Text.Json 10.0.13 → 10.0.15
 - Microsoft.SourceLink.GitHub 10.0.402 → 11.0.100 (build-time only)
 
 ## [7.1.0] - 2026-10-21

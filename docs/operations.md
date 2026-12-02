@@ -23,7 +23,7 @@ The client uses the RabbitMQ client's automatic recovery: if the connection drop
 |---|---|
 | `await client.IsOpenAsync()` | Whether this client's AMQP connection and channel are open |
 | `(await client.GetKontoStatus(kontoId)).AntallKonsumenter` | How many consumers RabbitMQ has registered on the account's queue, across all your instances |
-| `client.IsAutomaticPublicKeyUploadEnabled` | Whether this client uploads the account's public key on startup, see [Automatic public key sync](automatic-public-key-sync.md) |
+| `client.IsAutomaticPublicKeyUploadEnabled` | Whether this client uploads the account's public key on startup, see [Automatic public key sync](automatic-public-key-sync.md). The property is on the `FiksIOClient` class, not on `IFiksIOClient`, so read it before you register the client as `IFiksIOClient` |
 | `await client.ValidatePublicKeyAgainstPrivateKeyAsync()` | Whether a configured private key matches the public key in the catalog. Returns `false` if no key is registered |
 
 `IsOpenAsync` is cheap and suitable for a liveness check. `GetKontoStatus` and `ValidatePublicKeyAgainstPrivateKeyAsync` call the Fiks IO API.
