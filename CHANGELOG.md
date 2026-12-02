@@ -33,9 +33,14 @@ Upgrading from 7.x? See the [migration guide](docs/migrating-to-v8.md).
 ### Fixed
 - `SvarSender.Svar` with a string, stream or file payload passes the `CancellationToken` on. Before, the token was ignored for these overloads, so these calls can now throw `OperationCanceledException`.
 
+### Security
+- KS.Fiks.Maskinporten.Client 2.1.0 only includes the status code, endpoint, `error` and `error_description` in `UnexpectedResponseException`. Before, the message contained the whole response body. That body ends up in logs and could contain an access token if a proxy or an unexpected status code returned one (ks-no/fiks-maskinporten-client-dotnet#249).
+
 ### Dependencies
-- KS.Fiks.IO.Send.Client 2.2.0 → 2.3.0
-- KS.Fiks.IO.Crypto 1.2.1 → 1.3.0 and KS.Fiks.Crypto 3.0.8 → 3.1.0 (transitive, via KS.Fiks.IO.Send.Client)
+- KS.Fiks.IO.Send.Client 2.2.0 → 2.4.0
+- KS.Fiks.Maskinporten.Client 2.0.7 → 2.1.0
+- KS.Fiks.IO.Crypto 1.2.1 → 1.4.0, KS.Fiks.Crypto 3.0.8 → 3.2.0 and KS.Fiks.ASiC-E 4.1.0 → 4.2.0 (transitive, via KS.Fiks.IO.Send.Client). None of them target `net8.0` any more.
+- RabbitMQ.Client 7.2.2 → 7.3.0
 - Microsoft.Extensions.Logging 10.0.13 → 10.0.15
 - System.Text.Json 10.0.13 → 10.0.15
 - Microsoft.SourceLink.GitHub 10.0.402 → 11.0.100 (build-time only)
