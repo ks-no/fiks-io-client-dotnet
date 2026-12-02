@@ -43,7 +43,7 @@
 	</ItemGroup>
 	<ItemGroup>
 
-		<PackageReference Include="KS.Fiks.IO.Send.Client" Version="2.3.0" />
+		<PackageReference Include="KS.Fiks.IO.Send.Client" Version="2.4.0" />
 		<PackageReference Include="KS.Fiks.Maskinporten.Client" Version="2.1.0" />	
 		<PackageReference Include="RabbitMQ.Client" Version="7.3.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
