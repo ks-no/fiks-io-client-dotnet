@@ -7,6 +7,7 @@
     <RootNamespace>KS.Fiks.IO.ProtokollKonfigurasjon.Client</RootNamespace>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Title>KS FIKS IO Protokoll Konfigurasjon Client</Title>
+    <Description>A .NET client for the Fiks Protokoll Konfigurasjon API. Creates and manages Fiks Protokoll accounts and access to them.</Description>
     <Authors>Ks-Kommunesektorens Organisasjon</Authors>
     <Copyright>Ks-Kommunesektorens Organisasjon</Copyright>
     <PackageProjectUrl>https://github.com/ks-no/fiks-io-client-dotnet</PackageProjectUrl>

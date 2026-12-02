@@ -29,7 +29,7 @@ Pass the private key as PEM text:
 .WithFiksKontoConfiguration(kontoId, File.ReadAllText("konto-private.pem"))
 ```
 
-The client expects PKCS#8, which starts with `-----BEGIN PRIVATE KEY-----`. If your key starts with `-----BEGIN RSA PRIVATE KEY-----`, it is PKCS#1. Convert it:
+The client accepts both PKCS#8, which starts with `-----BEGIN PRIVATE KEY-----`, and PKCS#1, which starts with `-----BEGIN RSA PRIVATE KEY-----`. You do not need to convert a PKCS#1 key. If you want the same format everywhere, you can convert it to PKCS#8:
 
 ```bash
 openssl pkcs8 -topk8 -nocrypt -in pkcs1-key.pem -out pkcs8-key.pem

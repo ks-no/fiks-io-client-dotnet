@@ -225,10 +225,10 @@ Messages already on the queue were encrypted with the old public key. The AMQP c
 
 ```
 Old message arrives (encrypted with oldPubCert)
-  → try newPrivateKey → fails
   → try oldPrivateKey → succeeds ✅
 
 New message arrives (encrypted with newPubCert)
+  → try oldPrivateKey → fails
   → try newPrivateKey → succeeds ✅
 ```
 
@@ -261,7 +261,10 @@ INFO  Public key uploaded for account {KontoId}.
 ```
 WARN  No configured private key matched the certificate for account {KontoId}.
 WARN  Catalog public key for account {KontoId} does not belong to this client's key ring. Skipping upload.
+WARN  No configured private key matched the certificate for account {KontoId}.
 ```
+
+The first line is logged twice: once when the synchronizer checks the catalog key, and once when `CreateAsync` checks it.
 
 `CreateAsync` then throws `InvalidOperationException` with the message "No configured private key can decrypt messages for account {KontoId}. The public key in catalog does not match any configured private key." The client does not log this exception itself. Log it where you call `CreateAsync`.
 
@@ -359,7 +362,7 @@ WARN  Could not validate key configuration for account {KontoId}: catalog tempor
 
 ## Known Limitations
 
-- **No expiry awareness:** The synchronizer does not check certificate validity dates (`NotBefore`/`NotAfter`). An expired certificate in the catalog will not be replaced automatically unless the configured `OffentligNokkel` differs from it.
+- **No expiry awareness:** The synchronizer does not check certificate validity dates (`NotBefore`/`NotAfter`). An expired certificate in the catalog is not replaced unless the configured `OffentligNokkel` has a different public key. A certificate that is renewed for the same key pair is not uploaded.
 - **No rotation drain indicator:** There is no built-in signal for when it is safe to remove an old private key. This is left to the operator.
 - **Sync is startup-only:** Synchronization runs once when the client is created. If the catalog key changes while the client is running, it will not be detected until the next restart.
 - **Concurrent startups during rotation:** If several client instances start simultaneously, they may each evaluate the catalog state and attempt an upload. Uploading the same key is idempotent, but if instances are deployed with *different* `OffentligNokkel` values during a rollout, they can repeatedly overwrite each other's key on each restart until the rollout converges. Roll out a key change to all instances together.

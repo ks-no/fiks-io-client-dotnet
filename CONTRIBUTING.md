@@ -17,6 +17,8 @@ Thank you for helping improve the Fiks IO client. This page explains how to buil
 
 You need the .NET 10 SDK. The libraries target `net10.0`, `netstandard2.1` and `netstandard2.0`.
 
+The build needs network access. `KS.Fiks.IO.ProtokollKonfigurasjon.Client` generates its client with NSwag every time it compiles, from the OpenAPI specification at `developers.fiks.ks.no` (see `nswag.json`). The build fails if it cannot fetch the specification.
+
 ```bash
 dotnet build KS.Fiks.IO.Client.sln
 dotnet test KS.Fiks.IO.Client.sln
@@ -38,7 +40,7 @@ OPENSSL_ENABLE_SHA1_SIGNATURES=1 dotnet test KS.Fiks.IO.Client.sln
 
 Do not turn off signing with `/p:SignAssembly=false`. The libraries grant `InternalsVisibleTo` to the test projects by full public key, so unsigned test assemblies fail to compile (CS0281).
 
-CI runs on Ubuntu, where no workaround is needed.
+CI runs on Ubuntu and Windows, where no workaround is needed.
 
 ## Continuous integration
 
@@ -47,6 +49,7 @@ GitHub Actions builds and tests every push. Releases are built and published to 
 ## Documentation
 
 - Add user-visible changes to [CHANGELOG.md](CHANGELOG.md), under the version that is not yet released. Mark breaking changes, and update the migration guide in `docs/` when users must change their code.
+- Before you start a release, replace `Unreleased` in the changelog heading with the release date, and point the link for the version at its release tag.
 - The README is also shown on nuget.org. Keep it short, and put details in `docs/`.
 - Each page in `docs/` has one purpose: a tutorial, a how-to, a reference or an explanation. See [docs/README.md](docs/README.md).
 - Code examples must compile against the current version. Check them in a small console project that references `KS.Fiks.IO.Client/KS.Fiks.IO.Client.csproj`.

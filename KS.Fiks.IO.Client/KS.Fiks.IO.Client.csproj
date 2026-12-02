@@ -3,6 +3,7 @@
 	<PropertyGroup>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<Title>KS FIKS IO Client</Title>
+		<Description>A .NET client for sending and receiving messages through Fiks IO and Fiks Protokoll. Handles Maskinporten authentication, encryption and signing.</Description>
 		<Authors>Ks-Kommunesektorens Organisasjon</Authors>
 		<Copyright>Ks-Kommunesektorens Organisasjon</Copyright>
 		<RootNamespace>KS.Fiks.IO.Client</RootNamespace>
