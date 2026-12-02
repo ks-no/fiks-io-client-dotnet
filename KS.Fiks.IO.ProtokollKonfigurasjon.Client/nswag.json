@@ -28,6 +28,7 @@
       "typeAccessModifier": "public",
       "jsonLibrary": "NewtonsoftJson",
       "requiredPropertiesMustBeDefined": false,
+      "generateOptionalPropertiesAsNullable": true,
       "classStyle": "Poco",
       "generateDefaultValues": true,
       "generateDataAnnotations": false,
